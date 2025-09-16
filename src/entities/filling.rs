@@ -3,35 +3,35 @@
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
 
+use crate::entities::cake_filling;
+
 #[derive(Clone, Debug, PartialEq, DeriveEntityModel, Eq, Serialize, Deserialize)]
-#[sea_orm(table_name = "tb_class")]
+#[sea_orm(table_name = "filling")]
 #[serde(rename_all = "snake_case")]
 pub struct Model {
     #[sea_orm(primary_key)]
-    pub id: u32,
-    #[sea_orm(unique)]
+    pub id: i32,
     pub name: String,
-    pub created_at: Option<DateTime>,
-    pub updated_at: Option<DateTime>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
 pub enum Relation {
-    #[sea_orm(has_many = "super::class_teacher::Entity")]
-    ClassTeacher,
-    #[sea_orm(has_many = "super::tb_student::Entity")]
-    TbStudent,
+    #[sea_orm(has_many = "super::cake_filling::Entity")]
+    CakeFilling,
 }
 
-impl Related<super::class_teacher::Entity> for Entity {
+impl Related<super::cake_filling::Entity> for Entity {
     fn to() -> RelationDef {
-        Relation::ClassTeacher.def()
+        Relation::CakeFilling.def()
     }
 }
-
-impl Related<super::tb_student::Entity> for Entity {
+// 使用 has_many_through 关联 Cake 和 Filling 表
+impl Related<super::cake::Entity> for Entity {
     fn to() -> RelationDef {
-        Relation::TbStudent.def()
+        cake_filling::Relation::Cake.def()
+    }
+    fn via() -> Option<RelationDef> {
+        Some(cake_filling::Relation::Filling.def().rev())
     }
 }
 

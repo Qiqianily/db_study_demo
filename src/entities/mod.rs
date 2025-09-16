@@ -2,9 +2,7 @@
 
 pub mod prelude;
 
-pub mod class_teacher;
-pub mod sea_orm_active_enums;
-pub mod student_teacher;
-pub mod tb_class;
-pub mod tb_student;
-pub mod tb_teacher;
+pub mod cake;
+pub mod cake_filling;
+pub mod filling;
+pub mod fruit;

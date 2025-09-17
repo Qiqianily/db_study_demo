@@ -1,13 +1,13 @@
 -- Add up migration script here
 -- 蛋糕表
 CREATE TABLE IF NOT EXISTS `cake` (
-    `id` INT PRIMARY KEY AUTO_INCREMENT PRIMARY KEY ,
+    `id` INT PRIMARY KEY AUTO_INCREMENT,
     `name` VARCHAR(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='蛋糕表';
 
 -- 水果表
 CREATE TABLE IF NOT EXISTS `fruit` (
-    `id` INT PRIMARY KEY AUTO_INCREMENT  PRIMARY KEY ,
+    `id` INT PRIMARY KEY AUTO_INCREMENT,
     `name` VARCHAR(255) NOT NULL,
     `cake_id` INT DEFAULT NULL,
     FOREIGN KEY (`cake_id`) REFERENCES `cake` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
@@ -15,18 +15,19 @@ CREATE TABLE IF NOT EXISTS `fruit` (
 
 -- 蛋糕馅表
 CREATE TABLE IF NOT EXISTS `filling` (
-    `id` INT PRIMARY KEY AUTO_INCREMENT  PRIMARY KEY ,
+    `id` INT PRIMARY KEY AUTO_INCREMENT,
     `name` VARCHAR(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='蛋糕馅表';
 
 -- 蛋糕与蛋糕馅的关联表
-CREATE TABLE IF NOT EXISTS `cake_filling` (
-    `id` INT PRIMARY KEY AUTO_INCREMENT  PRIMARY KEY ,
-    `cake_id` INT DEFAULT NULL,
-    `filling_id` INT DEFAULT NULL,
-    FOREIGN KEY (`cake_id`) REFERENCES `cake` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
-    FOREIGN KEY (`filling_id`) REFERENCES `filling` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='水果表';
+CREATE TABLE `cake_filling` (
+    `cake_id` INT NOT NULL,
+    `filling_id` INT NOT NULL,
+    PRIMARY KEY (`cake_id`, `filling_id`),
+    KEY `idx_filling_id` (`filling_id`), -- 👈 优化反向查询
+    FOREIGN KEY (`cake_id`) REFERENCES `cake` (`id`) ON DELETE CASCADE,
+    FOREIGN KEY (`filling_id`) REFERENCES `filling` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='蛋糕与馅料关联表';
 
 -- 插入15种蛋糕
 INSERT INTO `cake` (`name`) VALUES

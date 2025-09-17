@@ -3,4 +3,4 @@
 .vscode/
 .env
 dev.http
-temp.txt
+temp/

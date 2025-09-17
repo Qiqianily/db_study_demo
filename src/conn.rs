@@ -1,4 +1,4 @@
-// mysql.rs
+
 use sea_orm::{
     ConnectOptions, ConnectionTrait, Database, DatabaseBackend, DatabaseConnection, Statement,
 };
@@ -14,37 +14,33 @@ pub async fn init_database_pool(
     min_conn: u32,
     max_conn: u32,
 ) -> anyhow::Result<DatabaseConnection> {
-    // 连接配置
     let mut options = ConnectOptions::new(conn_url);
     options
         .min_connections(min_conn)
         .max_connections(max_conn)
         .connect_timeout(std::time::Duration::from_secs(10))
-        .acquire_timeout(std::time::Duration::from_secs(6))
+        .acquire_timeout(std::time::Duration::from_secs(5))
         .idle_timeout(std::time::Duration::from_secs(300))
-        .max_lifetime(std::time::Duration::from_secs(3600 * 24))
+        .max_lifetime(std::time::Duration::from_secs(600))
+        .test_before_acquire(true)
         .sqlx_logging(false);
     // .set_schema_search_path(""); // 在 PostgreSQL 中，决定数据库查询默认使用的模式（schema）。
+
     let db = Database::connect(options).await?;
     db.ping().await?;
     log_database_version(&db).await?;
     Ok(db)
 }
-
-/// 输出当前数据库版本信息
-///
-/// # 参数
-/// - db ： 数据库连接引用
-///
-/// # 返回值 无
+// 打印数据库版本
 async fn log_database_version(db: &DatabaseConnection) -> anyhow::Result<()> {
     let version_result = db
         .query_one(Statement::from_string(
             DatabaseBackend::MySql,
-            String::from("SELECT version();"),
+            String::from("SELECT version()"),
         ))
         .await?
-        .ok_or_else(|| anyhow::anyhow!("Failed to get database version."))?;
+        .ok_or_else(|| anyhow::anyhow!("Failed to get database version"))?;
+    // print database version
     tracing::info!(
         "Database version: {:?}",
         version_result.try_get_by_index::<String>(0)?
